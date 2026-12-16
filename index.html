@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Baca pengalaman pelanggan dan bagikan ulasan pembelian Anda di Thriftybox.">
+  <title>Thriftybox — Customer Reviews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090909;
+      --surface: #131313;
+      --surface-2: #191919;
+      --surface-3: #222;
+      --line: #303030;
+      --text: #f5f5f5;
+      --muted: #999;
+      --soft: #c9c9c9;
+      --white: #fff;
+      --danger: #ff7777;
+      --success: #a8e6bd;
+      --radius: 18px;
+      --max: 900px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -15%, rgba(255,255,255,.075), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .shell { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      height: 82px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+    .brand { display: flex; align-items: center; text-decoration: none; }
+    .brand-logo { display: block; width: auto; height: 64px; max-width: min(220px, 55vw); object-fit: contain; }
+    @media (max-width: 560px) {
+      .brand-logo { height: 54px; max-width: 180px; }
+      .top-label { font-size: 9px; }
+    }
+    .top-label { color: var(--muted); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+    .hero { text-align: center; padding: 66px 0 34px; }
+    .eyebrow { color: #aaa; font-size: 11px; letter-spacing: .25em; text-transform: uppercase; }
+    h1 {
+      margin: 15px 0 10px; font: 800 clamp(30px, 6vw, 48px)/1.08 Manrope, sans-serif;
+      letter-spacing: -.055em;
+    }
+    .hero-copy { color: var(--muted); margin: 0 auto; max-width: 490px; line-height: 1.7; font-size: 14px; }
+    .rating-panel {
+      width: min(100%, 560px); margin: 34px auto 0; padding: 27px 24px;
+      background: linear-gradient(145deg, #1b1b1b, #111);
+      border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: 0 22px 65px rgba(0,0,0,.25);
+    }
+    .rating-number { font: 800 clamp(48px, 9vw, 65px)/1 Manrope, sans-serif; letter-spacing: -.06em; }
+    .rating-stars { display: flex; justify-content: center; gap: 5px; margin: 12px 0 8px; }
+    .rating-stars span { color: var(--white); font-size: 21px; }
+    .rating-meta { color: var(--muted); font-size: 12px; }
+    .rating-meta strong { color: var(--text); font-weight: 600; }
+    .primary-btn {
+      min-height: 50px; padding: 0 22px; border: 0; border-radius: 999px;
+      background: var(--white); color: #080808; font-weight: 700; font-size: 13px;
+      letter-spacing: .035em; transition: transform .2s, background .2s, box-shadow .2s;
+      display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+    }
+    .primary-btn:hover { transform: translateY(-2px); background: #e7e7e7; box-shadow: 0 10px 28px #ffffff18; }
+    .primary-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .create-wrap { text-align: center; padding: 27px 0 58px; }
+    .plus { font-size: 21px; line-height: 1; font-weight: 400; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .section-head h2 { margin: 0; font: 700 20px Manrope, sans-serif; letter-spacing: -.035em; }
+    .section-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .review-count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .reviews { padding-bottom: 70px; }
+    .review-list { display: grid; gap: 14px; padding-top: 18px; }
+    .review-card {
+      padding: 21px; border: 1px solid var(--line); border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(26,26,26,.96), rgba(17,17,17,.96));
+    }
+    .review-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .username { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+    .review-stars { display: flex; gap: 2px; margin-top: 7px; }
+    .review-stars span { font-size: 14px; color: #fff; }
+    .review-date { color: #858585; font-size: 11px; text-align: right; line-height: 1.5; white-space: nowrap; }
+    .review-comment { color: #d0d0d0; font-size: 14px; line-height: 1.75; margin: 17px 0 0; overflow-wrap: anywhere; }
+    .review-photo {
+      display: block; width: min(100%, 390px); max-height: 430px; object-fit: cover;
+      margin-top: 17px; border-radius: 13px; border: 1px solid #343434; background: #222;
+      cursor: zoom-in;
+    }
+    .empty-state, .loading-state {
+      padding: 48px 20px; text-align: center; color: var(--muted);
+      border: 1px dashed #353535; border-radius: var(--radius); margin-top: 18px;
+    }
+    .empty-icon { font: 300 34px Manrope; color: #777; margin-bottom: 12px; }
+    .empty-state strong { color: #eee; display: block; margin-bottom: 7px; }
+    .footer { border-top: 1px solid rgba(255,255,255,.08); padding: 24px 0 34px; color: #777; font-size: 11px; text-align: center; letter-spacing: .04em; }
+    .footer strong { color: #bbb; letter-spacing: .13em; }
+
+    /* Form overlay */
+    .overlay {
+      position: fixed; inset: 0; z-index: 20; display: none; align-items: flex-start;
+      justify-content: center; overflow-y: auto; padding: 28px 16px;
+      background: rgba(0,0,0,.78); backdrop-filter: blur(9px);
+    }
+    .overlay.open { display: flex; }
+    .form-panel {
+      width: min(100%, 570px); margin: auto; padding: 28px;
+      border: 1px solid #383838; border-radius: 22px; background: #111;
+      box-shadow: 0 30px 100px #000b;
+    }
+    .form-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .back-btn, .close-btn {
+      border: 0; color: #ddd; background: transparent; padding: 7px 0; font-size: 12px;
+    }
+    .close-btn { width: 34px; height: 34px; border: 1px solid #383838; border-radius: 50%; font-size: 19px; padding: 0; }
+    .form-title { margin: 22px 0 5px; font: 800 28px Manrope; letter-spacing: -.05em; }
+    .form-subtitle { color: var(--muted); font-size: 13px; margin: 0 0 26px; }
+    .field { margin-top: 21px; }
+    .field label, .field-label { display: block; color: #e7e7e7; font-size: 11px; font-weight: 700; letter-spacing: .12em; margin-bottom: 10px; }
+    .field input[type="text"], .field textarea {
+      width: 100%; color: #fff; background: #1a1a1a; border: 1px solid #3a3a3a;
+      border-radius: 11px; padding: 14px 15px; outline: none; transition: border .2s;
+    }
+    .field input[type="text"]:focus, .field textarea:focus { border-color: #aaa; }
+    .field textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+    .hint { color: #888; font-size: 11px; line-height: 1.6; margin: 8px 0 0; }
+    .hint strong { color: #cfcfcf; font-weight: 600; }
+    .star-picker { display: flex; align-items: center; gap: 9px; }
+    .star-btn {
+      padding: 0; border: 0; background: transparent; color: transparent;
+      -webkit-text-stroke: 1.5px #fff; font-size: clamp(31px, 8vw, 39px);
+      line-height: 1.2; transition: transform .15s, color .15s;
+    }
+    .star-btn.selected { color: #fff; -webkit-text-stroke: 1px #fff; }
+    .star-btn:hover { transform: scale(1.12); }
+    .rating-help { color: #888; font-size: 11px; margin-left: 5px; }
+    .upload-box {
+      border: 1px dashed #555; border-radius: 13px; background: #181818;
+      padding: 20px; text-align: center; transition: border .2s, background .2s;
+    }
+    .upload-box:hover { border-color: #aaa; background: #1d1d1d; }
+    .upload-box input { display: none; }
+    .upload-trigger { color: #eee; font-size: 13px; font-weight: 600; }
+    .upload-sub { color: #888; font-size: 11px; margin-top: 5px; }
+    .preview-wrap { display: none; position: relative; margin-top: 14px; text-align: left; }
+    .preview-wrap.show { display: block; }
+    .preview-wrap img { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid #444; }
+    .remove-photo { display: block; margin-top: 8px; color: #ff9a9a; border: 0; background: none; padding: 0; font-size: 11px; }
+    .form-error { color: var(--danger); font-size: 12px; line-height: 1.5; margin-top: 13px; }
+    .form-success { color: var(--success); font-size: 12px; line-height: 1.5; margin-top: 13px; }
+    .submit-btn { width: 100%; margin-top: 24px; }
+    .fine-print { color: #777; text-align: center; font-size: 10px; line-height: 1.6; margin: 13px 0 0; }
+
+    /* Admin */
+    .admin-panel { width: min(100%, 720px); }
+    .admin-stats { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin: 22px 0; }
+    .stat { background: #1b1b1b; border: 1px solid #333; border-radius: 13px; padding: 16px; }
+    .stat span { color: #999; font-size: 11px; }
+    .stat strong { display: block; font: 800 27px Manrope; margin-top: 6px; }
+    .admin-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid #303030; }
+    .delete-btn { color: #ff9999; background: transparent; border: 1px solid #704040; border-radius: 8px; padding: 8px 10px; font-size: 11px; }
+    .secondary-btn { border: 1px solid #444; color: #eee; background: #1b1b1b; border-radius: 999px; padding: 9px 14px; font-size: 11px; }
+    .admin-link { color: #666; text-decoration: none; }
+    .admin-link:hover { color: #aaa; }
+    .toast {
+      position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+      opacity: 0; pointer-events: none; padding: 12px 17px; border: 1px solid #444;
+      border-radius: 999px; background: #202020; color: #fff; font-size: 12px;
+      box-shadow: 0 10px 35px #0009; transition: .25s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .lightbox { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 20px; background: #000e; }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: min(100%, 900px); max-height: 90vh; object-fit: contain; border-radius: 10px; }
+    @media (max-width: 600px) {
+      .shell { width: min(var(--max), calc(100% - 30px)); }
+      .topbar { height: 70px; }
+      .top-label { font-size: 9px; letter-spacing: .1em; }
+      .hero { padding-top: 49px; }
+      .rating-panel { margin-top: 27px; padding: 24px 15px; }
+      .create-wrap { padding-bottom: 45px; }
+      .review-card { padding: 17px; }
+      .review-top { gap: 8px; }
+      .review-date { font-size: 10px; }
+      .form-panel { padding: 22px 18px; }
+      .star-picker { gap: 6px; }
+      .rating-help { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Thriftybox beranda">
+        <img class="brand-logo" src="thriftybox-logo.png" alt="Thriftybox Second Store">
+      </a>
+      <div class="top-label">Real people · Real reviews</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="eyebrow">The Thriftybox Community</div>
+        <h1 id="page-title">Customer Reviews</h1>
+        <p class="hero-copy">Setiap pengalaman berarti. Lihat ulasan pelanggan Thriftybox atau bagikan pengalaman belanjamu.</p>
+
+        <div class="rating-panel" aria-live="polite">
+          <div class="eyebrow">Overall Rating</div>
+          <div class="rating-number" id="averageRating">—</div>
+          <div class="rating-stars" id="averageStars" aria-label="Belum ada penilaian">
+            <span>☆</span><span>☆</span><span>☆</span><span>☆</span><span>☆</span>
+          </div>
+          <div class="rating-meta">Berdasarkan <strong id="totalReviews">0</strong> ulasan pelanggan</div>
+        </div>
+        <div class="create-wrap">
+          <button class="primary-btn" id="openReview"><span class="plus">＋</span> BUAT ULASAN BARU</button>
+        </div>
+      </section>
+
+      <section class="reviews" aria-labelledby="reviews-title">
+        <div class="section-head">
+          <div><h2 id="reviews-title">Ulasan Pelanggan</h2><p>Pengalaman nyata dari pelanggan Thriftybox.</p></div>
+          <div class="review-count" id="listCount">0 ulasan</div>
+        </div>
+        <div id="reviewList" class="review-list">
+          <div class="loading-state">Memuat ulasan pelanggan...</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><strong>THRIFTYBOX</strong><br><span>Thank you for sharing your experience.</span><br><br><a class="admin-link" href="?admin=1">Admin</a></footer>
+  </div>
+
+  <!-- Customer review form -->
+  <div class="overlay" id="reviewOverlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="form-panel">
+      <div class="form-header">
+        <button class="back-btn" id="backHome">← KEMBALI KE ULASAN</button>
+        <button class="close-btn" id="closeReview" aria-label="Tutup">×</button>
+      </div>
+      <h2 class="form-title" id="formTitle">Write a Review.</h2>
+      <p class="form-subtitle">Ceritakan pengalamanmu berbelanja di Thriftybox.</p>
+      <form id="reviewForm" novalidate>
+        <div class="field">
+          <label for="instagram">INSTAGRAM USERNAME *</label>
+          <input id="instagram" name="instagram" type="text" maxlength="40" placeholder="@username" autocomplete="off" required>
+          <p class="hint">Pastikan username ini benar dan sesuai dengan nama akun Instagram Anda.</p>
+        </div>
+        <div class="field">
+          <span class="field-label">YOUR RATING *</span>
+          <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Pilih rating bintang">
+            <button class="star-btn" type="button" data-value="1" role="radio" aria-checked="false" aria-label="1 bintang">☆</button>
+            <button class="star-btn" type="button" data-value="2" role="radio" aria-checked="false" aria-label="2 bintang">☆</button>
+            <button class="star-btn" type="button" data-value="3" role="radio" aria-checked="false" aria-label="3 bintang">☆</button>
+            <button class="star-btn" type="button" data-value="4" role="radio" aria-checked="false" aria-label="4 bintang">☆</button>
+            <button class="star-btn" type="button" data-value="5" role="radio" aria-checked="false" aria-label="5 bintang">☆</button>
+            <span class="rating-help" id="ratingHelp">Pilih 1–5</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="comment">YOUR EXPERIENCE</label>
+          <textarea id="comment" name="comment" maxlength="1200" placeholder="Bagikan pengalamanmu setelah membeli produk Thriftybox..."></textarea>
+          <p class="hint">Komentar bersifat opsional.</p>
+        </div>
+        <div class="field">
+          <span class="field-label">UPLOAD PHOTO (OPTIONAL)</span>
+          <label class="upload-box" for="photoInput">
+            <div class="upload-trigger">＋ Tambahkan foto produk</div>
+            <div class="upload-sub">Format JPG, JPEG, atau PNG · Maksimal 500 KB</div>
+            <input id="photoInput" type="file" accept="image/jpeg,image/png">
+          </label>
+          <div class="preview-wrap" id="previewWrap">
+            <img id="photoPreview" alt="Pratinjau foto yang akan diunggah">
+            <button class="remove-photo" id="removePhoto" type="button">Hapus foto</button>
+          </div>
+          <p class="hint" id="photoInfo">Foto hanya boleh berukuran maksimal <strong>500 KB</strong>.</p>
+        </div>
+        <div id="formMessage" role="status" aria-live="polite"></div>
+        <button class="primary-btn submit-btn" id="submitReview" type="submit">KIRIM ULASAN</button>
+        <p class="fine-print">Dengan mengirim ulasan, Anda menyetujui bahwa ulasan dapat dibaca oleh pengunjung website Thriftybox.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin login and moderation panel -->
+  <div class="overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="form-panel admin-panel">
+      <div class="form-header">
+        <div class="eyebrow">Thriftybox Management</div>
+        <button class="close-btn" id="closeAdmin" aria-label="Tutup">×</button>
+      </div>
+      <h2 class="form-title" id="adminTitle">Admin Dashboard.</h2>
+      <p class="form-subtitle">Masuk untuk mengelola ulasan pelanggan.</p>
+      <form id="adminLoginForm">
+        <div class="field"><label for="adminEmail">EMAIL ADMIN</label><input id="adminEmail" type="text" autocomplete="username" required></div>
+        <div class="field"><label for="adminPassword">PASSWORD</label><input id="adminPassword" type="password" autocomplete="current-password" required></div>
+        <div id="adminMessage" role="status" aria-live="polite"></div>
+        <button class="primary-btn submit-btn" type="submit" id="adminLoginBtn">LOGIN ADMIN</button>
+      </form>
+      <div id="adminDashboard" hidden>
+        <div class="admin-stats">
+          <div class="stat"><span>Total ulasan</span><strong id="adminTotal">0</strong></div>
+          <div class="stat"><span>Rata-rata rating</span><strong id="adminAverage">—</strong></div>
+        </div>
+        <div class="section-head"><div><h2>Kelola Ulasan</h2><p>Hapus ulasan yang tidak pantas atau spam.</p></div><button class="secondary-btn" id="adminLogout">Logout</button></div>
+        <div id="adminReviewList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ulasan diperbesar"><img id="lightboxImage" alt="Foto ulasan"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Supabase JavaScript client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    /*
+      LANGKAH KONFIGURASI:
+      1. Buat project Supabase.
+      2. Jalankan SQL dari file setup_supabase.sql di SQL Editor Supabase.
+      3. Isi SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY di bawah ini.
+      4. Buat akun admin di Supabase Authentication, lalu daftarkan UUID-nya
+         ke tabel public.admin_users (lihat petunjuk di file SQL).
+    */
+    const SUPABASE_URL = "https://jdqalefedniwjtkcavhe.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_E1fCG55bypA2fYG5OwMjRw_Qn6-6UAU";
+    const PHOTO_BUCKET = "review-photos";
+    const MAX_PHOTO_BYTES = 500 * 1024;
+    const TIME_ZONE = "Asia/Jakarta";
+
+    const isConfigured = SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("MASUKKAN_") && SUPABASE_PUBLISHABLE_KEY.length > 20 &&
+      !SUPABASE_PUBLISHABLE_KEY.includes("MASUKKAN_");
+    const db = (isConfigured && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    const $ = (selector) => document.querySelector(selector);
+    let selectedRating = 0;
+    let selectedPhoto = null;
+    let currentReviews = [];
+    let adminUser = null;
+
+    function formatWIB(dateValue) {
+      return new Intl.DateTimeFormat("id-ID", {
+        timeZone: TIME_ZONE, day: "2-digit", month: "long", year: "numeric",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).format(new Date(dateValue)).replace(/\./g, ":") + " WIB";
+    }
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+    function setMessage(element, message, type = "error") {
+      element.className = message ? (type === "success" ? "form-success" : "form-error") : "";
+      element.textContent = message;
+    }
+    function escapeHTML(value = "") {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[char]);
+    }
+    function ratingStars(rating, className = "review-stars") {
+      return `<div class="${className}" aria-label="${rating} dari 5 bintang">` +
+        Array.from({length: 5}, (_, i) => `<span>${i < rating ? "★" : "☆"}</span>`).join("") +
+        "</div>";
+    }
+    function updateSummary(reviews) {
+      const count = reviews.length;
+      const average = count ? reviews.reduce((sum, item) => sum + Number(item.rating), 0) / count : 0;
+      $("#averageRating").textContent = count ? average.toFixed(1) : "—";
+      $("#totalReviews").textContent = count.toLocaleString("id-ID");
+      $("#listCount").textContent = `${count.toLocaleString("id-ID")} ulasan`;
+      $("#averageStars").innerHTML = Array.from({length: 5}, (_, i) =>
+        `<span>${i < Math.round(average) ? "★" : "☆"}</span>`).join("");
+      $("#averageStars").setAttribute("aria-label", count ? `Rata-rata ${average.toFixed(1)} dari 5` : "Belum ada penilaian");
+    }
+    function renderReviews(reviews) {
+      currentReviews = reviews;
+      updateSummary(reviews);
+      const list = $("#reviewList");
+      if (!reviews.length) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">✳</div><strong>Belum ada ulasan</strong>Jadilah pelanggan pertama yang membagikan pengalaman di Thriftybox.</div>`;
+        return;
+      }
+      list.innerHTML = reviews.map(review => `
+        <article class="review-card">
+          <div class="review-top">
+            <div><div class="username">${escapeHTML(review.instagram_username)}</div>${ratingStars(Number(review.rating))}</div>
+            <time class="review-date" datetime="${escapeHTML(review.created_at)}">${formatWIB(review.created_at)}</time>
+          </div>
+          ${review.comment ? `<p class="review-comment">${escapeHTML(review.comment).replace(/\n/g, "<br>")}</p>` : ""}
+          ${review.image_url ? `<img class="review-photo" src="${escapeHTML(review.image_url)}" alt="Foto produk dari ${escapeHTML(review.instagram_username)}" loading="lazy">` : ""}
+        </article>`).join("");
+      list.querySelectorAll(".review-photo").forEach(img => img.addEventListener("click", () => {
+        $("#lightboxImage").src = img.src;
+        $("#lightbox").classList.add("open");
+      }));
+    }
+    async function loadReviews() {
+      if (!db) {
+        $("#reviewList").innerHTML = `<div class="empty-state"><div class="empty-icon">⚙</div><strong>Website belum terhubung ke database</strong>Isi URL dan anon key Supabase pada bagian konfigurasi file HTML, lalu siapkan database menggunakan file setup_supabase.sql.</div>`;
+        updateSummary([]);
+        return;
+      }
+      $("#reviewList").innerHTML = `<div class="loading-state">Memuat ulasan pelanggan...</div>`;
+      const { data, error } = await db.from("reviews")
+        .select("id, instagram_username, rating, comment, image_url, created_at")
+        .order("created_at", { ascending: false });
+      if (error) {
+        $("#reviewList").innerHTML = `<div class="empty-state"><strong>Ulasan belum dapat dimuat</strong>${escapeHTML(error.message)}</div>`;
+        return;
+      }
+      renderReviews(data || []);
+    }
+
+    function openReviewForm() {
+      $("#reviewOverlay").classList.add("open");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => $("#instagram").focus(), 100);
+    }
+    function closeReviewForm() {
+      $("#reviewOverlay").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    function setRating(value) {
+      selectedRating = value;
+      document.querySelectorAll(".star-btn").forEach(button => {
+        const active = Number(button.dataset.value) <= value;
+        button.classList.toggle("selected", active);
+        button.textContent = active ? "★" : "☆";
+        button.setAttribute("aria-checked", Number(button.dataset.value) === value ? "true" : "false");
+      });
+      $("#ratingHelp").textContent = `${value} dari 5`;
+    }
+    function clearPhoto() {
+      selectedPhoto = null;
+      $("#photoInput").value = "";
+      $("#previewWrap").classList.remove("show");
+      $("#photoPreview").removeAttribute("src");
+      $("#photoInfo").textContent = "Foto hanya boleh berukuran maksimal 500 KB.";
+    }
+    $("#photoInput").addEventListener("change", event => {
+      const file = event.target.files[0];
+      setMessage($("#formMessage"), "");
+      if (!file) return;
+      if (!["image/jpeg", "image/png"].includes(file.type)) {
+        clearPhoto(); setMessage($("#formMessage"), "Format foto harus JPG, JPEG, atau PNG."); return;
+      }
+      if (file.size > MAX_PHOTO_BYTES) {
+        clearPhoto(); setMessage($("#formMessage"), "Ukuran foto melebihi batas 500 KB. Silakan pilih foto yang lebih kecil."); return;
+      }
+      selectedPhoto = file;
+      $("#photoPreview").src = URL.createObjectURL(file);
+      $("#previewWrap").classList.add("show");
+      $("#photoInfo").textContent = `${file.name} · ${(file.size / 1024).toFixed(0)} KB`;
+    });
+    $("#removePhoto").addEventListener("click", clearPhoto);
+
+    $("#reviewForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const message = $("#formMessage");
+      const button = $("#submitReview");
+      const username = $("#instagram").value.trim();
+      const comment = $("#comment").value.trim();
+      setMessage(message, "");
+      if (!db) return setMessage(message, "Website belum dikonfigurasi dengan Supabase.");
+      if (!username) return setMessage(message, "Username Instagram wajib diisi.");
+      if (!/^@?[A-Za-z0-9._]{1,30}$/.test(username)) return setMessage(message, "Format username Instagram tidak valid. Gunakan huruf, angka, titik, atau garis bawah.");
+      if (!selectedRating) return setMessage(message, "Silakan pilih rating bintang 1–5.");
+      if (selectedPhoto && selectedPhoto.size > MAX_PHOTO_BYTES) return setMessage(message, "Ukuran foto maksimal 500 KB.");
+      button.disabled = true;
+      button.textContent = "MENGIRIM ULASAN...";
+      let uploadedPath = null;
+      try {
+        let imageUrl = null;
+        if (selectedPhoto) {
+          const extension = selectedPhoto.type === "image/png" ? "png" : "jpg";
+          uploadedPath = `${crypto.randomUUID()}.${extension}`;
+          const { error: uploadError } = await db.storage.from(PHOTO_BUCKET)
+            .upload(uploadedPath, selectedPhoto, { contentType: selectedPhoto.type, upsert: false });
+          if (uploadError) throw uploadError;
+          const { data: publicData } = db.storage.from(PHOTO_BUCKET).getPublicUrl(uploadedPath);
+          imageUrl = publicData.publicUrl;
+        }
+        const { error } = await db.from("reviews").insert({
+          instagram_username: username.startsWith("@") ? username : `@${username}`,
+          rating: selectedRating,
+          comment: comment || null,
+          image_path: uploadedPath,
+          image_url: imageUrl
+          // created_at dibuat otomatis oleh database; ditampilkan dalam zona waktu WIB.
+        });
+        if (error) {
+          if (uploadedPath) await db.storage.from(PHOTO_BUCKET).remove([uploadedPath]);
+          throw error;
+        }
+        $("#reviewForm").reset();
+        selectedRating = 0;
+        document.querySelectorAll(".star-btn").forEach(button => {
+          button.classList.remove("selected"); button.textContent = "☆"; button.setAttribute("aria-checked", "false");
+        });
+        $("#ratingHelp").textContent = "Pilih 1–5";
+        clearPhoto();
+        setMessage(message, "Ulasan berhasil dikirim. Terima kasih sudah berbagi pengalaman!", "success");
+        await loadReviews();
+        setTimeout(closeReviewForm, 1300);
+      } catch (error) {
+        setMessage(message, error.message || "Ulasan gagal dikirim. Silakan coba kembali.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "KIRIM ULASAN";
+      }
+    });
+
+    // Admin functions: admin account must exist in public.admin_users.
+    async function openAdmin() {
+      $("#adminOverlay").classList.add("open");
+      document.body.style.overflow = "hidden";
+      if (!db) {
+        setMessage($("#adminMessage"), "Website belum dikonfigurasi dengan Supabase.");
+        $("#adminLoginForm").hidden = false;
+        return;
+      }
+      const { data: { session } } = await db.auth.getSession();
+      if (session) await verifyAdmin(session.user);
+    }
+    async function verifyAdmin(user) {
+      const { data, error } = await db.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
+      if (error || !data) {
+        await db.auth.signOut();
+        setMessage($("#adminMessage"), "Akun ini tidak memiliki akses admin.");
+        return;
+      }
+      adminUser = user;
+      $("#adminLoginForm").hidden = true;
+      $("#adminDashboard").hidden = false;
+      await loadAdminReviews();
+    }
+    async function loadAdminReviews() {
+      const { data, error } = await db.from("reviews").select("*").order("created_at", { ascending: false });
+      if (error) return setMessage($("#adminMessage"), error.message);
+      const rows = data || [];
+      const average = rows.length ? rows.reduce((s, r) => s + Number(r.rating), 0) / rows.length : 0;
+      $("#adminTotal").textContent = rows.length;
+      $("#adminAverage").textContent = rows.length ? average.toFixed(1) : "—";
+      $("#adminReviewList").innerHTML = rows.length ? rows.map(row => `
+        <div class="admin-row">
+          <div><strong>${escapeHTML(row.instagram_username)}</strong><div class="hint">${Number(row.rating)} / 5 · ${formatWIB(row.created_at)}</div></div>
+          <button class="delete-btn" data-delete="${escapeHTML(row.id)}">Hapus</button>
+        </div>`).join("") : `<p class="hint">Belum ada ulasan.</p>`;
+      $("#adminReviewList").querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => deleteReview(button.dataset.delete)));
+    }
+    async function deleteReview(id) {
+      if (!confirm("Hapus ulasan ini secara permanen?")) return;
+      const row = currentReviews.find(item => item.id === id);
+      // Fetch image_path directly because the admin list is sourced separately.
+      const { data: record } = await db.from("reviews").select("image_path").eq("id", id).maybeSingle();
+      const { error } = await db.from("reviews").delete().eq("id", id);
+      if (error) return showToast("Ulasan gagal dihapus: " + error.message);
+      if (record?.image_path) await db.storage.from(PHOTO_BUCKET).remove([record.image_path]);
+      showToast("Ulasan berhasil dihapus.");
+      await loadAdminReviews();
+      await loadReviews();
+    }
+    $("#adminLoginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("#adminLoginBtn");
+      button.disabled = true;
+      setMessage($("#adminMessage"), "Memeriksa akun...");
+      const { data, error } = await db.auth.signInWithPassword({
+        email: $("#adminEmail").value.trim(), password: $("#adminPassword").value
+      });
+      button.disabled = false;
+      if (error) return setMessage($("#adminMessage"), "Login gagal. Periksa email dan password.");
+      await verifyAdmin(data.user);
+    });
+    $("#adminLogout").addEventListener("click", async () => {
+      await db.auth.signOut(); adminUser = null;
+      $("#adminDashboard").hidden = true; $("#adminLoginForm").hidden = false;
+      $("#adminLoginForm").reset(); setMessage($("#adminMessage"), "Anda telah logout.", "success");
+    });
+
+    $("#openReview").addEventListener("click", openReviewForm);
+    $("#closeReview").addEventListener("click", closeReviewForm);
+    $("#backHome").addEventListener("click", closeReviewForm);
+    $("#reviewOverlay").addEventListener("click", event => { if (event.target === $("#reviewOverlay")) closeReviewForm(); });
+    document.querySelectorAll(".star-btn").forEach(button => button.addEventListener("click", () => setRating(Number(button.dataset.value))));
+    $("#closeAdmin").addEventListener("click", () => {
+      $("#adminOverlay").classList.remove("open"); document.body.style.overflow = "";
+    });
+    $("#adminOverlay").addEventListener("click", event => {
+      if (event.target === $("#adminOverlay")) { $("#adminOverlay").classList.remove("open"); document.body.style.overflow = ""; }
+    });
+    $("#lightbox").addEventListener("click", () => $("#lightbox").classList.remove("open"));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeReviewForm();
+        $("#adminOverlay").classList.remove("open");
+        $("#lightbox").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+    });
+
+    loadReviews();
+    if (new URLSearchParams(location.search).get("admin") === "1") openAdmin();
+  </script>
+</body>
+</html>
